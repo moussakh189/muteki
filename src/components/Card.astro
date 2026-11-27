@@ -36,18 +36,27 @@ const badges: Record<CollectionType, { label: string; icon: string }> = {
 const badge = badges[collection]
 ---
 
-<article class="card">
+<article class="card" data-collection={collection}>
   <a href={href} class="card-link" tabindex="-1" aria-hidden="true"></a>
 
   <header class="card-header">
-    <div class="card-meta">
-      <span class="card-badge">
-        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={badge.icon} />
-        {badge.label}
+    <div class="card-meta-row">
+      <div class="card-meta">
+        <span class="card-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={badge.icon} />
+          {badge.label}
+        </span>
+        {ctf && <span class="card-ctf">{ctf}</span>}
+        {date && <time datetime={date.toISOString()} class="card-date">{formatDate(date)}</time>}
+        {readingTime && <span class="card-read-time">{readingTime}</span>}
+      </div>
+
+      <span class="card-arrow" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 7h10v10"/>
+          <path d="M7 17 17 7"/>
+        </svg>
       </span>
-      {ctf && <span class="card-ctf">{ctf}</span>}
-      {date && <time datetime={date.toISOString()} class="card-date">{formatDate(date)}</time>}
-      {readingTime && <span class="card-read-time">{readingTime}</span>}
     </div>
 
     <h3 class="card-title">
@@ -67,92 +76,193 @@ const badge = badges[collection]
 
 <style>
   .card {
+    --card-accent: var(--accent);
+    --card-accent-muted: var(--accent-muted);
+    --mx: 50%;
+    --my: 50%;
+
     position: relative;
+    height: 100%;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    border-radius: var(--radius-md);
+    padding: 1.4rem 1.55rem;
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 0.75rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition:
+      border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.2s ease;
+  }
+
+  .card[data-collection='blog'] {
+    --card-accent: var(--accent-cyan);
+    --card-accent-muted: var(--accent-cyan-muted);
+  }
+
+  .card[data-collection='playbook'] {
+    --card-accent: var(--accent-violet);
+    --card-accent-muted: var(--accent-violet-muted);
+  }
+
+  /* Top edge accent hairline */
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    right: 1.25rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Cursor-following radial sheen inside the card */
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      color-mix(in oklch, var(--card-accent), transparent 88%),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .card:hover {
-    border-color: color-mix(in oklch, var(--accent), transparent 50%);
-    box-shadow: 0 0 0 3px var(--accent-muted);
+    background: var(--bg-elevated);
+    border-color: color-mix(in oklch, var(--card-accent), transparent 42%);
+    box-shadow: var(--shadow-md), 0 0 0 1px var(--card-accent-muted);
+  }
+
+  .card:hover::before,
+  .card:hover::after {
+    opacity: 1;
   }
 
   /* Make the whole card clickable */
   .card-link {
     position: absolute;
     inset: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
+    z-index: 0;
   }
 
   .card-header {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.55rem;
+  }
+
+  .card-meta-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 
   .card-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.875rem;
+    gap: 0.35rem 0.7rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--text-muted);
+    letter-spacing: 0.01em;
   }
 
   .card-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    color: var(--accent);
+    gap: 0.3rem;
+    color: var(--card-accent);
+    font-weight: 600;
   }
 
   .card-ctf {
-    background: var(--accent-muted);
-    color: var(--accent);
-    padding: 0.05em 0.45em;
-    border-radius: 3px;
-    border: 1px solid color-mix(in oklch, var(--accent), transparent 60%);
+    background: var(--card-accent-muted);
+    color: var(--card-accent);
+    padding: 0.08em 0.5em;
+    border-radius: 4px;
+    border: 1px solid color-mix(in oklch, var(--card-accent), transparent 55%);
+    font-weight: 500;
+  }
+
+  .card-date,
+  .card-read-time {
+    color: var(--text-faint);
+  }
+
+  .card-arrow {
+    color: var(--text-faint);
+    opacity: 0.55;
+    flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .card:hover .card-arrow {
+    color: var(--card-accent);
+    opacity: 1;
+    transform: translate(2px, -2px);
   }
 
   .card-title {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.035rem;
+    font-weight: 650;
     line-height: 1.35;
     color: var(--text);
+    letter-spacing: -0.012em;
   }
 
   .card-title a {
     position: relative;
     z-index: 1;
-    transition: color 0.15s;
+    transition: color 0.15s ease;
   }
-  .card-title a:hover { color: var(--accent); }
+  .card:hover .card-title a,
+  .card-title a:hover {
+    color: var(--card-accent);
+  }
 
   .card-summary {
+    position: relative;
+    z-index: 1;
     font-size: 0.875rem;
     color: var(--text-muted);
-    line-height: 1.6;
+    line-height: 1.65;
     flex: 1;
   }
 
   .card-tags {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-top: 0.125rem;
+    gap: 0.35rem;
+    margin-top: 0.2rem;
   }
 
   .card-tags-more {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: var(--text-faint);
     align-self: center;
+    padding: 0.12em 0.45em;
+    border: 1px solid var(--border);
+    border-radius: 100px;
   }
 </style>

@@ -91,17 +91,19 @@ const currentPath = Astro.url.pathname
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in oklch, var(--bg), transparent 10%);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: color-mix(in oklch, var(--bg), transparent 8%);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
     border-bottom: 1px solid var(--border);
+    /* Subtle shadow to lift nav off page */
+    box-shadow: 0 1px 0 var(--border), 0 2px 12px rgba(0,0,0,0.04);
   }
 
   .nav-inner {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1.5rem;
-    height: 56px;
+    height: 58px;
     display: flex;
     align-items: center;
     gap: 2rem;
@@ -116,24 +118,28 @@ const currentPath = Astro.url.pathname
 
   .nav-wordmark {
     font-family: var(--font-mono);
-    font-size: 1.05rem;
+    font-size: 1.0rem;
     font-weight: 800;
     color: var(--text);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    transition: color 0.15s ease;
+    transition: color 0.2s ease;
   }
 
   .logo-cursor {
     color: var(--accent);
     font-weight: 800;
     margin-left: 0.05em;
-    animation: blink 1.2s infinite;
+    animation: blink 1.2s step-end infinite;
   }
 
   @keyframes blink {
     0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; }
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-cursor { animation: none; }
   }
 
   .nav-brand:hover .nav-wordmark {
@@ -143,25 +149,41 @@ const currentPath = Astro.url.pathname
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.125rem;
     list-style: none;
     flex: 1;
   }
 
   .nav-link {
-    font-size: 0.875rem;
+    font-size: 0.84rem;
+    font-weight: 450;
     color: var(--text-muted);
-    padding: 0.35rem 0.6rem;
-    border-radius: 5px;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius-sm);
     transition: color 0.15s, background 0.15s;
+    position: relative;
   }
   .nav-link:hover {
     color: var(--text);
     background: var(--bg-subtle);
   }
+
+  /* Active nav: underline pill, not just background */
   .nav-link--active {
     color: var(--text);
-    background: var(--bg-subtle);
+    background: var(--accent-muted);
+  }
+
+  .nav-link--active::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
   }
 
   .nav-actions {
@@ -175,9 +197,9 @@ const currentPath = Astro.url.pathname
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
     transition: color 0.15s, background 0.15s;
   }
@@ -190,9 +212,9 @@ const currentPath = Astro.url.pathname
     display: none;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
     background: none;
     border: none;
     cursor: pointer;
@@ -206,18 +228,20 @@ const currentPath = Astro.url.pathname
 
   .mobile-menu {
     border-top: 1px solid var(--border);
-    padding: 0.5rem 1.5rem 1rem;
+    padding: 0.75rem 1.5rem 1.25rem;
+    background: var(--bg);
   }
   .mobile-menu ul { list-style: none; }
   .mobile-link {
     display: block;
-    padding: 0.5rem 0;
+    padding: 0.65rem 0;
     font-size: 0.95rem;
     color: var(--text-muted);
     border-bottom: 1px solid var(--border);
     transition: color 0.15s;
   }
   .mobile-link:hover, .mobile-link--active { color: var(--text); }
+  .mobile-link--active { color: var(--accent); }
 
   @media (max-width: 640px) {
     .nav-links { display: none; }

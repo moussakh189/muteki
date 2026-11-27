@@ -20,12 +20,9 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
   <div class="home-container">
 
     <!-- ── Hero ── -->
-    <section class="hero" aria-label="Introduction">
+    <section class="hero reveal" aria-label="Introduction">
       <div class="hero-label">
-        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="4 17 10 11 4 5"/>
-          <line x1="12" x2="20" y1="19" y2="19"/>
-        </svg>
+        <span class="hero-dot" aria-hidden="true"></span>
         web security / ctf
       </div>
       <h1 class="hero-name">Khenfri Moussa</h1>
@@ -36,20 +33,20 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
         Take whatever is useful. Legal work only.
       </p>
       <div class="hero-links">
-        <a href="/writeups" class="hero-cta hero-cta--primary">
+        <a href="/writeups" class="hero-cta hero-cta--primary magnetic">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/>
           </svg>
           Writeups
         </a>
-        <a href="/blog" class="hero-cta">
+        <a href="/blog" class="hero-cta magnetic">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
           Blog
         </a>
-        <a href="/playbook" class="hero-cta">
+        <a href="/playbook" class="hero-cta magnetic">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
             <line x1="9" x2="9" y1="3" y2="18"/>
@@ -57,7 +54,7 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
           </svg>
           Playbook
         </a>
-        <a href="/about" class="hero-cta">
+        <a href="/about" class="hero-cta magnetic">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="5"/>
             <path d="M20 21a8 8 0 0 0-16 0"/>
@@ -70,7 +67,7 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
     <!-- ── Latest Writeups ── -->
     {writeups.length > 0 && (
       <section class="home-section">
-        <div class="section-header">
+        <div class="section-header reveal">
           <h2 class="section-title">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/>
@@ -80,17 +77,19 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
           <a href="/writeups" class="section-all">All writeups &rarr;</a>
         </div>
         <div class="card-grid">
-          {writeups.map((entry) => (
-            <Card
-              title={entry.data.title}
-              summary={entry.data.summary}
-              href={`/writeups/${entry.id}`}
-              date={entry.data.date}
-              tags={entry.data.tags}
-              collection="writeups"
-              ctf={entry.data.ctf}
-              readingTime={getReadingTime(entry.body)}
-            />
+          {writeups.map((entry, i) => (
+            <div class="card-wrapper reveal" style={`--stagger: ${i}`}>
+              <Card
+                title={entry.data.title}
+                summary={entry.data.summary}
+                href={`/writeups/${entry.id}`}
+                date={entry.data.date}
+                tags={entry.data.tags}
+                collection="writeups"
+                ctf={entry.data.ctf}
+                readingTime={getReadingTime(entry.body)}
+              />
+            </div>
           ))}
         </div>
       </section>
@@ -99,8 +98,8 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
     <!-- ── Latest Blog ── -->
     {blog.length > 0 && (
       <section class="home-section">
-        <div class="section-header">
-          <h2 class="section-title">
+        <div class="section-header reveal">
+          <h2 class="section-title section-title--cyan">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
               <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
@@ -110,16 +109,18 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
           <a href="/blog" class="section-all">All posts &rarr;</a>
         </div>
         <div class="card-grid">
-          {blog.map((entry) => (
-            <Card
-              title={entry.data.title}
-              summary={entry.data.summary}
-              href={`/blog/${entry.id}`}
-              date={entry.data.date}
-              tags={entry.data.tags}
-              collection="blog"
-              readingTime={getReadingTime(entry.body)}
-            />
+          {blog.map((entry, i) => (
+            <div class="card-wrapper reveal" style={`--stagger: ${i}`}>
+              <Card
+                title={entry.data.title}
+                summary={entry.data.summary}
+                href={`/blog/${entry.id}`}
+                date={entry.data.date}
+                tags={entry.data.tags}
+                collection="blog"
+                readingTime={getReadingTime(entry.body)}
+              />
+            </div>
           ))}
         </div>
       </section>
@@ -128,8 +129,8 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
     <!-- ── Playbook ── -->
     {playbook.length > 0 && (
       <section class="home-section">
-        <div class="section-header">
-          <h2 class="section-title">
+        <div class="section-header reveal">
+          <h2 class="section-title section-title--violet">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
               <line x1="9" x2="9" y1="3" y2="18"/>
@@ -140,14 +141,16 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
           <a href="/playbook" class="section-all">Full playbook &rarr;</a>
         </div>
         <div class="card-grid card-grid--two">
-          {playbook.map((entry) => (
-            <Card
-              title={entry.data.title}
-              summary={entry.data.summary}
-              href={`/playbook/${entry.id}`}
-              tags={entry.data.tags}
-              collection="playbook"
-            />
+          {playbook.map((entry, i) => (
+            <div class="card-wrapper reveal" style={`--stagger: ${i}`}>
+              <Card
+                title={entry.data.title}
+                summary={entry.data.summary}
+                href={`/playbook/${entry.id}`}
+                tags={entry.data.tags}
+                collection="playbook"
+              />
+            </div>
           ))}
         </div>
       </section>
@@ -160,96 +163,135 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
   .home-container {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 3rem 1.5rem 5rem;
+    padding: 4rem 1.5rem 6rem;
     display: flex;
     flex-direction: column;
-    gap: 4rem;
+    gap: 5rem;
   }
 
   /* ── Hero ── */
   .hero {
-    max-width: 640px;
+    max-width: 660px;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 1rem;
   }
 
   .hero-label {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--accent);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    background: var(--accent-muted);
+    border: 1px solid color-mix(in oklch, var(--accent), transparent 55%);
+    border-radius: 100px;
+    padding: 0.25em 0.8em;
+    width: fit-content;
+  }
+
+  .hero-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-dot { animation: none; }
   }
 
   .hero-name {
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.1;
+    font-size: clamp(2.2rem, 5.5vw, 3.35rem);
+    font-weight: 750;
+    line-height: 1.08;
     color: var(--text);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     margin-top: 0.25rem;
+    background: linear-gradient(135deg, var(--text) 35%, color-mix(in oklch, var(--accent), var(--text) 45%) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .hero-handle {
     font-family: var(--font-mono);
     font-size: 0.875rem;
     color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .hero-team {
     color: var(--accent);
+    font-weight: 600;
   }
 
   .hero-bio {
-    font-size: 1rem;
-    line-height: 1.75;
+    font-size: 1.0625rem;
+    line-height: 1.8;
     color: var(--text-secondary);
-    max-width: 560px;
+    max-width: 540px;
+    margin-top: 0.25rem;
   }
 
   .hero-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
   }
 
   .hero-cta {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.82rem;
+    gap: 0.4rem;
+    font-size: 0.8rem;
     font-family: var(--font-mono);
-    padding: 0.4rem 0.875rem;
-    border-radius: 6px;
+    font-weight: 500;
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border);
     color: var(--text-muted);
     background: var(--bg-card);
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+    letter-spacing: 0.01em;
+    box-shadow: var(--shadow-sm);
   }
   .hero-cta:hover {
     color: var(--text);
-    border-color: color-mix(in oklch, var(--accent), transparent 50%);
+    border-color: var(--border-strong);
     background: var(--bg-subtle);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
   }
   .hero-cta--primary {
     color: var(--accent);
-    border-color: color-mix(in oklch, var(--accent), transparent 50%);
+    border-color: color-mix(in oklch, var(--accent), transparent 40%);
     background: var(--accent-muted);
   }
   .hero-cta--primary:hover {
-    background: color-mix(in oklch, var(--accent), transparent 80%);
+    background: color-mix(in oklch, var(--accent), transparent 78%);
+    border-color: color-mix(in oklch, var(--accent), transparent 25%);
+    color: var(--accent-hover);
   }
 
   /* ── Sections ── */
   .home-section {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 
   .section-header {
@@ -263,32 +305,49 @@ const playbook = (await getCollection('playbook', ({ data }) => !data.draft))
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+  }
+
+  .section-title svg {
+    color: var(--accent);
+  }
+  .section-title--cyan svg {
+    color: var(--accent-cyan);
+  }
+  .section-title--violet svg {
+    color: var(--accent-violet);
   }
 
   .section-all {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
     transition: color 0.15s;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
   }
   .section-all:hover { color: var(--accent); }
 
   /* ── Card grids ── */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.25rem;
   }
 
   .card-grid--two {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   }
 
   @media (max-width: 640px) {
+    .home-container { padding: 2.5rem 1rem 4rem; gap: 3.5rem; }
     .card-grid,
     .card-grid--two {
       grid-template-columns: 1fr;

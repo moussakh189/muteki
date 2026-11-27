@@ -1,82 +1,117 @@
 ---
-// Interactive mouse touch: Spotlight glow, Magnetic hover, and 3D Card tilt
+// Interactive mouse touch: Spotlight glow, Magnetic hover, 3D Card tilt + sheen, and Staggered Reveals
 ---
 
-<div id="spotlight" class="spotlight pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 opacity-0" aria-hidden="true"></div>
+<div id="spotlight" class="spotlight pointer-events-none fixed inset-0 z-0 opacity-0" aria-hidden="true"></div>
 
 <script>
-  // Respect prefers-reduced-motion & touch-only devices
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer = window.matchMedia('(pointer: fine)').matches;
 
+  // ── 0. Staggered Reveal Observer ──
+  function initReveals() {
+    const reveals = document.querySelectorAll<HTMLElement>('.reveal');
+    if (!reveals.length) return;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      reveals.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    reveals.forEach((el, idx) => {
+      if (!el.style.getPropertyValue('--stagger')) {
+        el.style.setProperty('--stagger', String(idx % 8));
+      }
+      observer.observe(el);
+    });
+  }
+
+  initReveals();
+
   if (!prefersReducedMotion && isFinePointer) {
-    
-    // ── 1. Spotlight Glow ──
-    const spotlight = document.getElementById('spotlight');
+
+    // ── 1. Ambient Spotlight Glow ──
+    const spotlight = document.getElementById('spotlight') as HTMLElement | null;
     if (spotlight) {
-      // Only show spotlight on listing/index pages, not heavy content pages
       const isProsePage = document.querySelector('.prose');
-      
       if (!isProsePage) {
-        spotlight.style.opacity = '1';
-        
+        let started = false;
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+
         document.addEventListener('mousemove', (e) => {
-          const x = e.clientX;
-          const y = e.clientY;
-          spotlight.style.background = `radial-gradient(600px circle at ${x}px ${y}px, var(--accent-muted), transparent 45%)`;
+          targetX = e.clientX;
+          targetY = e.clientY;
+          if (!started) {
+            started = true;
+            currentX = targetX;
+            currentY = targetY;
+            spotlight.style.transition = 'opacity 0.6s ease';
+            spotlight.style.opacity = '1';
+            animate();
+          }
         }, { passive: true });
+
+        function animate() {
+          currentX += (targetX - currentX) * 0.1;
+          currentY += (targetY - currentY) * 0.1;
+          spotlight!.style.background =
+            `radial-gradient(540px circle at ${currentX}px ${currentY}px, var(--accent-muted), transparent 55%)`;
+          requestAnimationFrame(animate);
+        }
       }
     }
 
     // ── 2. Magnetic Hover ──
     function initMagnetic() {
-      const magnetics = document.querySelectorAll('.magnetic');
-      
-      magnetics.forEach((elem) => {
-        const el = elem as HTMLElement;
-        
+      document.querySelectorAll<HTMLElement>('.magnetic').forEach((el) => {
         el.addEventListener('mousemove', (e) => {
           const rect = el.getBoundingClientRect();
-          const hx = rect.left + rect.width / 2;
-          const hy = rect.top + rect.height / 2;
-          
-          const dx = (e.clientX - hx) * 0.18;
-          const dy = (e.clientY - hy) * 0.18;
-          
-          el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          const dx = (e.clientX - (rect.left + rect.width  / 2)) * 0.16;
+          const dy = (e.clientY - (rect.top  + rect.height / 2)) * 0.16;
+          el.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.02)`;
         }, { passive: true });
-        
+
         el.addEventListener('mouseleave', () => {
-          el.style.transform = `translate3d(0, 0, 0)`;
+          el.style.transform = `translate3d(0, 0, 0) scale(1)`;
         });
       });
     }
 
-    // ── 3. Card 3D Tilt & Lift ──
+    // ── 3. Card 3D Tilt + Inner Cursor Sheen ──
     function initCardTilt() {
-      const cards = document.querySelectorAll('.card');
-      
-      cards.forEach((elem) => {
-        const card = elem as HTMLElement;
-        
+      document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
         card.addEventListener('mousemove', (e) => {
           const rect = card.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-          
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-          
-          const rotateX = ((y - centerY) / centerY) * -3.5;
-          const rotateY = ((x - centerX) / centerX) * 3.5;
-          
-          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
-          card.style.boxShadow = `0 12px 28px -10px var(--accent-muted)`;
+
+          card.style.setProperty('--mx', `${x}px`);
+          card.style.setProperty('--my', `${y}px`);
+
+          const cx = rect.width  / 2;
+          const cy = rect.height / 2;
+          const rX = ((y - cy) / cy) * -3.5;
+          const rY = ((x - cx) / cx) *  3.5;
+
+          card.style.transform =
+            `perspective(950px) rotateX(${rX}deg) rotateY(${rY}deg) translateY(-3px)`;
         }, { passive: true });
-        
+
         card.addEventListener('mouseleave', () => {
-          card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)`;
-          card.style.boxShadow = `none`;
+          card.style.transform = `perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0)`;
         });
       });
     }
@@ -87,14 +122,28 @@
 </script>
 
 <style is:global>
+  .spotlight {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+
   .magnetic {
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s, color 0.15s, border-color 0.15s;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s, color 0.15s, border-color 0.15s;
     will-change: transform;
   }
-  
+
   .card {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s;
-    will-change: transform, box-shadow;
+    transition:
+      transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+    will-change: transform;
     transform-style: preserve-3d;
   }
+
+  /* Ensure spotlight & ambient grid stay below content */
+  .site-nav, main, footer { position: relative; z-index: 1; }
 </style>

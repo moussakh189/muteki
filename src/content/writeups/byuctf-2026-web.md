@@ -6,7 +6,7 @@ ctf: "BYUCTF 2026"
 summary: "Full walkthrough of the BYUCTF 2026 web category — three chained challenges covering XSS via admin bot, SSRF exploitation, and HTTP request smuggling."
 draft: false
 ---
-
+o
 > **Archive Notice:** These challenges are from the completed BYU CTF competition (also known as BYUCTF). They are no longer live, but studying them is one of the best ways to level up your web exploitation skills. Each challenge sits in the Web category and represents a different class of vulnerability. Together they form a beautiful progression from intermediate to advanced attack chaining.
 
 ---
